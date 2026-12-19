@@ -1,0 +1,268 @@
+<%- include('../partials/head', { title, bodyClass: 'app-body' }) %>
+
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <main class="app-main">
+    <div class="page-container">
+      <%- include('../partials/flash') %>
+
+      <header class="page-header">
+        <div>
+          <p class="eyebrow"><%= todayLabel %></p>
+          <h1>Welcome back, <%= currentUser ? currentUser.name.split(' ')[0] : 'Student' %></h1>
+          <p class="page-subtitle">Here is an overview of your academic and personal tasks.</p>
+        </div>
+        <div class="page-actions">
+          <a href="/tasks" class="btn btn-secondary">View All Tasks</a>
+          <a href="/tasks/new" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>Add Task</span>
+          </a>
+        </div>
+      </header>
+
+      <% if (stats.overdue > 0) { %>
+        <div class="banner-alert">
+          <div class="banner-alert-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>
+              You have <strong><%= stats.overdue %></strong> overdue <%= stats.overdue === 1 ? 'task' : 'tasks' %> awaiting attention.
+            </span>
+          </div>
+          <a href="/tasks?sort=due_asc" class="btn btn-sm btn-warning-outline">Review now</a>
+        </div>
+      <% } %>
+
+      <!-- KPI Stats Grid -->
+      <section class="stats-grid" aria-label="Task statistics">
+        <a href="/tasks" class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Total Tasks</span>
+            <span class="stat-icon icon-total">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </span>
+          </div>
+          <strong class="stat-value"><%= stats.total %></strong>
+          <span class="stat-foot"><%= stats.dueThisWeek %> due in the next 7 days</span>
+        </a>
+
+        <a href="/tasks?status=Pending" class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Pending</span>
+            <span class="stat-icon icon-pending">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </span>
+          </div>
+          <strong class="stat-value"><%= stats.pending %></strong>
+          <span class="stat-foot">Not started yet</span>
+        </a>
+
+        <a href="/tasks?status=In%20Progress" class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">In Progress</span>
+            <span class="stat-icon icon-progress">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </span>
+          </div>
+          <strong class="stat-value"><%= stats.inProgress %></strong>
+          <span class="stat-foot">Actively underway</span>
+        </a>
+
+        <a href="/tasks?status=Completed" class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Completed</span>
+            <span class="stat-icon icon-completed">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </span>
+          </div>
+          <strong class="stat-value"><%= stats.completed %></strong>
+          <span class="stat-foot"><%= stats.completionRate %>% completion rate</span>
+        </a>
+      </section>
+
+      <!-- Main Dashboard Columns -->
+      <div class="dashboard-grid">
+        <!-- Upcoming Tasks -->
+        <section class="panel panel-wide">
+          <div class="panel-header">
+            <div>
+              <h2>Upcoming Tasks</h2>
+              <p>Your next incomplete tasks sorted by due date.</p>
+            </div>
+            <a href="/tasks?sort=due_asc" class="link-action">See all &rarr;</a>
+          </div>
+
+          <% if (upcomingTasks.length === 0) { %>
+            <div class="empty-state compact">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <h3><%= stats.total === 0 ? 'No tasks yet' : 'All caught up!' %></h3>
+              <p>
+                <%= stats.total === 0
+                  ? 'Add your first assignment, exam revision, or personal task to get started.'
+                  : 'You have no pending or in-progress tasks right now. Great work!' %>
+              </p>
+              <a href="/tasks/new" class="btn btn-primary btn-sm">Create a Task</a>
+            </div>
+          <% } else { %>
+            <div class="upcoming-list">
+              <% upcomingTasks.forEach((task) => {
+                   const due = helpers.getDueMeta(task.dueDate, task.status);
+              %>
+                <article class="upcoming-item">
+                  <div class="upcoming-main">
+                    <div class="upcoming-title-row">
+                      <a href="/tasks/<%= task._id %>" class="task-link"><%= task.title %></a>
+                      <span class="badge badge-priority-<%= helpers.slugify(task.priority) %>"><%= task.priority %></span>
+                    </div>
+                    <div class="upcoming-meta">
+                      <span class="chip-category"><%= task.category %></span>
+                      <span class="due-pill due-<%= due.tone %>">
+                        <%= helpers.formatDate(task.dueDate) %> &middot; <%= due.label %>
+                      </span>
+                    </div>
+                    <div class="mini-progress">
+                      <div class="progress-track">
+                        <div class="progress-fill <%= task.progress === 100 ? 'fill-completed' : '' %>" style="width: <%= task.progress %>%;"></div>
+                      </div>
+                      <span class="progress-label"><%= task.progress %>%</span>
+                    </div>
+                  </div>
+                  <div class="upcoming-actions">
+                    <form action="/tasks/<%= task._id %>/status?_method=PATCH" method="POST">
+                      <input type="hidden" name="status" value="Completed">
+                      <input type="hidden" name="redirectTo" value="/dashboard">
+                      <button type="submit" class="btn btn-success-subtle btn-xs" title="Mark as Completed">
+                        &#10003; Done
+                      </button>
+                    </form>
+                    <a href="/tasks/<%= task._id %>" class="btn btn-ghost btn-xs">Open</a>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+          <% } %>
+        </section>
+
+        <!-- Side Insights Column -->
+        <div class="dashboard-side">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Overall Progress</h2>
+                <p>Average progress across all tasks.</p>
+              </div>
+              <strong class="metric-big"><%= stats.averageProgress %>%</strong>
+            </div>
+            <div class="progress-track progress-track-lg">
+              <div class="progress-fill fill-primary" style="width: <%= stats.averageProgress %>%;"></div>
+            </div>
+            <div class="progress-summary-row">
+              <span><%= stats.completed %> of <%= stats.total %> completed</span>
+              <span><%= stats.activeTotal %> active</span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Active by Priority</h2>
+                <p>Focus on high-impact work first.</p>
+              </div>
+            </div>
+            <div class="bar-list">
+              <% ['High', 'Medium', 'Low'].forEach((level) => {
+                   const count = priorityMap[level] || 0;
+                   const pct = stats.activeTotal > 0 ? Math.round((count / stats.activeTotal) * 100) : 0;
+              %>
+                <a href="/tasks?priority=<%= level %>" class="bar-item">
+                  <div class="bar-label-row">
+                    <span><%= level %> Priority</span>
+                    <strong><%= count %></strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill fill-priority-<%= helpers.slugify(level) %>" style="width: <%= pct %>%;"></div>
+                  </div>
+                </a>
+              <% }) %>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>By Category</h2>
+                <p>Distribution of all your tasks.</p>
+              </div>
+            </div>
+            <% if (categoryBreakdown.length === 0) { %>
+              <p class="muted-note">Create tasks to see category insights here.</p>
+            <% } else { %>
+              <div class="category-list">
+                <% categoryBreakdown.forEach((cat) => {
+                     const pct = stats.total > 0 ? Math.round((cat.count / stats.total) * 100) : 0;
+                %>
+                  <a href="/tasks?category=<%= encodeURIComponent(cat._id) %>" class="category-row">
+                    <span class="chip-category"><%= cat._id %></span>
+                    <div class="progress-track">
+                      <div class="progress-fill fill-primary" style="width: <%= pct %>%;"></div>
+                    </div>
+                    <strong><%= cat.count %></strong>
+                  </a>
+                <% }) %>
+              </div>
+            <% } %>
+          </section>
+        </div>
+      </div>
+
+      <% if (recentCompleted.length > 0) { %>
+        <section class="panel panel-spaced">
+          <div class="panel-header">
+            <div>
+              <h2>Recently Completed</h2>
+              <p>Nice momentum — keep it going.</p>
+            </div>
+            <a href="/tasks?status=Completed" class="link-action">View completed &rarr;</a>
+          </div>
+          <div class="completed-grid">
+            <% recentCompleted.forEach((task) => { %>
+              <a href="/tasks/<%= task._id %>" class="completed-chip">
+                <span class="completed-check">&#10003;</span>
+                <div>
+                  <strong><%= task.title %></strong>
+                  <small><%= task.category %> &middot; <%= helpers.formatDate(task.completedAt || task.updatedAt) %></small>
+                </div>
+              </a>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

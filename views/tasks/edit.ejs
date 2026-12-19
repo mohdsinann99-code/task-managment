@@ -1,0 +1,123 @@
+<%- include('../partials/head', { title, bodyClass: 'app-body' }) %>
+
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <main class="app-main">
+    <div class="page-container page-narrow">
+      <%- include('../partials/flash') %>
+
+      <a href="/tasks/<%= task._id %>" class="back-link">&larr; Back to Task Details</a>
+
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Task Management</p>
+          <h1>Edit Task</h1>
+          <p class="page-subtitle">Update details, deadline, priority, status, or progress.</p>
+        </div>
+      </header>
+
+      <section class="panel form-panel">
+        <form action="/tasks/<%= task._id %>?_method=PUT" method="POST" class="form-stack" novalidate>
+          <div class="form-group">
+            <label for="title">Task Title <span class="req">*</span></label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              value="<%= task.title || '' %>"
+              maxlength="120"
+              required
+              class="<%= errors.title ? 'input-error' : '' %>"
+            >
+            <% if (errors.title) { %><span class="field-error"><%= errors.title %></span><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description <span class="optional-tag">Optional</span></label>
+            <textarea
+              id="description"
+              name="description"
+              rows="4"
+              maxlength="2000"
+              class="<%= errors.description ? 'input-error' : '' %>"
+            ><%= task.description || '' %></textarea>
+            <% if (errors.description) { %><span class="field-error"><%= errors.description %></span><% } %>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="category">Category</label>
+              <select id="category" name="category">
+                <% categories.forEach((cat) => { %>
+                  <option value="<%= cat %>" <%= task.category === cat ? 'selected' : '' %>><%= cat %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="dueDate">Due Date <span class="req">*</span></label>
+              <input
+                type="date"
+                id="dueDate"
+                name="dueDate"
+                value="<%= task.dueDate || '' %>"
+                required
+                class="<%= errors.dueDate ? 'input-error' : '' %>"
+              >
+              <% if (errors.dueDate) { %><span class="field-error"><%= errors.dueDate %></span><% } %>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="priority">Priority</label>
+              <select id="priority" name="priority">
+                <% priorities.forEach((p) => { %>
+                  <option value="<%= p %>" <%= task.priority === p ? 'selected' : '' %>><%= p %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="status">Status</label>
+              <select id="status" name="status" data-sync-progress="progress">
+                <% statuses.forEach((s) => { %>
+                  <option value="<%= s %>" <%= task.status === s ? 'selected' : '' %>><%= s %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="range-header">
+              <label for="progress">Progress</label>
+              <strong id="progressValue"><%= task.progress || 0 %>%</strong>
+            </div>
+            <input
+              type="range"
+              id="progress"
+              name="progress"
+              min="0"
+              max="100"
+              step="5"
+              value="<%= task.progress || 0 %>"
+              data-range-output="progressValue"
+              data-sync-status="status"
+            >
+            <div class="range-marks">
+              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a href="/tasks/<%= task._id %>" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

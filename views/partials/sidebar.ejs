@@ -1,0 +1,108 @@
+<% const active = typeof currentPath === 'string' ? currentPath : ''; %>
+<aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+  <div class="sidebar-header">
+    <a href="/dashboard" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>StudyFlow</strong>
+        <small>Student Planner</small>
+      </span>
+    </a>
+    <button type="button" class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close navigation">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 6L6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <span class="nav-label">Workspace</span>
+    <a href="/dashboard" class="nav-link <%= active === '/dashboard' || active === '/' ? 'active' : '' %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+      </svg>
+      <span>Dashboard</span>
+    </a>
+    <a href="/tasks" class="nav-link <%= active.startsWith('/tasks') && active !== '/tasks/new' ? 'active' : '' %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>
+      </svg>
+      <span>My Tasks</span>
+    </a>
+    <a href="/tasks/new" class="nav-link <%= active === '/tasks/new' ? 'active' : '' %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 8v8M8 12h8"></path>
+      </svg>
+      <span>New Task</span>
+    </a>
+
+    <span class="nav-label">Quick Filters</span>
+    <a href="/tasks?status=Pending" class="nav-link nav-link-sub">
+      <span class="status-dot dot-pending"></span>
+      <span>Pending</span>
+    </a>
+    <a href="/tasks?status=In%20Progress" class="nav-link nav-link-sub">
+      <span class="status-dot dot-in-progress"></span>
+      <span>In Progress</span>
+    </a>
+    <a href="/tasks?status=Completed" class="nav-link nav-link-sub">
+      <span class="status-dot dot-completed"></span>
+      <span>Completed</span>
+    </a>
+    <a href="/tasks?priority=High" class="nav-link nav-link-sub">
+      <span class="status-dot dot-high"></span>
+      <span>High Priority</span>
+    </a>
+  </nav>
+
+  <% if (currentUser) { %>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar"><%= helpers.getInitials(currentUser.name) %></div>
+      <div class="user-meta">
+        <strong title="<%= currentUser.name %>"><%= currentUser.name %></strong>
+        <small title="<%= currentUser.course || currentUser.email %>"><%= currentUser.course || currentUser.email %></small>
+      </div>
+    </div>
+    <form action="/auth/logout" method="POST">
+      <button type="submit" class="btn btn-ghost btn-block btn-sm logout-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Log Out</span>
+      </button>
+    </form>
+  </div>
+  <% } %>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<header class="mobile-topbar">
+  <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Open navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M3 6h18M3 12h18M3 18h18"></path>
+    </svg>
+  </button>
+  <a href="/dashboard" class="brand brand-compact">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"></path>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+      </svg>
+    </span>
+    <strong>StudyFlow</strong>
+  </a>
+  <a href="/tasks/new" class="btn btn-primary btn-xs">+ Task</a>
+</header>

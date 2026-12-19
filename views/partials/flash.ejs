@@ -1,0 +1,30 @@
+<% if (typeof success !== 'undefined' && success.length > 0) { %>
+  <div class="flash-stack" role="status" aria-live="polite">
+    <% success.forEach((msg) => { %>
+      <div class="alert alert-success" data-auto-dismiss="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span><%= msg %></span>
+        <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<% if (typeof error !== 'undefined' && error.length > 0) { %>
+  <div class="flash-stack" role="alert" aria-live="assertive">
+    <% error.forEach((msg) => { %>
+      <div class="alert alert-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span><%= msg %></span>
+        <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

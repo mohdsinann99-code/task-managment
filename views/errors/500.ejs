@@ -1,0 +1,16 @@
+<%- include('../partials/head', { title, bodyClass: 'error-body' }) %>
+
+<main class="error-page">
+  <div class="error-card">
+    <span class="error-code">500</span>
+    <h1>Something went wrong</h1>
+    <p><%= typeof message !== 'undefined' && message ? message : 'An unexpected error occurred while processing your request.' %></p>
+    <div class="error-actions">
+      <a href="<%= currentUser ? '/dashboard' : '/' %>" class="btn btn-primary">
+        <%= currentUser ? 'Back to Dashboard' : 'Go Home' %>
+      </a>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

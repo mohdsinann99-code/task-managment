@@ -1,0 +1,146 @@
+<%- include('../partials/head', { title, bodyClass: 'app-body' }) %>
+<% const due = helpers.getDueMeta(task.dueDate, task.status); %>
+
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <main class="app-main">
+    <div class="page-container">
+      <%- include('../partials/flash') %>
+
+      <a href="/tasks" class="back-link">&larr; Back to My Tasks</a>
+
+      <header class="page-header">
+        <div>
+          <div class="badge-group badge-group-spaced">
+            <span class="chip-category"><%= task.category %></span>
+            <span class="badge badge-priority-<%= helpers.slugify(task.priority) %>"><%= task.priority %> Priority</span>
+            <span class="badge badge-status-<%= helpers.slugify(task.status) %>"><%= task.status %></span>
+          </div>
+          <h1><%= task.title %></h1>
+          <p class="page-subtitle">
+            Due <strong><%= helpers.formatDate(task.dueDate) %></strong>
+            &middot; <span class="due-pill due-<%= due.tone %>"><%= due.label %></span>
+          </p>
+        </div>
+
+        <div class="page-actions">
+          <a href="/tasks/<%= task._id %>/edit" class="btn btn-secondary">Edit Task</a>
+          <form action="/tasks/<%= task._id %>?_method=DELETE" method="POST" data-confirm="Delete task &quot;<%= task.title %>&quot;? This cannot be undone.">
+            <button type="submit" class="btn btn-danger-outline">Delete</button>
+          </form>
+        </div>
+      </header>
+
+      <div class="detail-grid">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Description &amp; Notes</h2>
+              <p>Details recorded for this task.</p>
+            </div>
+          </div>
+
+          <% if (task.description) { %>
+            <div class="task-description-full"><%= task.description %></div>
+          <% } else { %>
+            <p class="muted-note">No description was added for this task. <a href="/tasks/<%= task._id %>/edit">Add details</a>.</p>
+          <% } %>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <small>Category</small>
+              <strong><%= task.category %></strong>
+            </div>
+            <div class="meta-item">
+              <small>Priority</small>
+              <strong><%= task.priority %></strong>
+            </div>
+            <div class="meta-item">
+              <small>Due Date</small>
+              <strong><%= helpers.formatDate(task.dueDate) %></strong>
+            </div>
+            <div class="meta-item">
+              <small>Created</small>
+              <strong><%= helpers.formatDate(task.createdAt) %></strong>
+            </div>
+            <div class="meta-item">
+              <small>Last Updated</small>
+              <strong><%= helpers.formatDate(task.updatedAt) %></strong>
+            </div>
+            <div class="meta-item">
+              <small>Completed On</small>
+              <strong><%= task.completedAt ? helpers.formatDate(task.completedAt) : 'Not completed yet' %></strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Status &amp; Progress</h2>
+              <p>Update your progress as you complete work.</p>
+            </div>
+            <strong class="metric-big"><%= task.progress %>%</strong>
+          </div>
+
+          <div class="progress-track progress-track-lg">
+            <div class="progress-fill <%= task.status === 'Completed' ? 'fill-completed' : 'fill-primary' %>" style="width: <%= task.progress %>%;"></div>
+          </div>
+
+          <form action="/tasks/<%= task._id %>/progress?_method=PATCH" method="POST" class="form-stack panel-form-spaced">
+            <input type="hidden" name="redirectTo" value="/tasks/<%= task._id %>">
+
+            <div class="form-group">
+              <label for="detailStatus">Task Status</label>
+              <select id="detailStatus" name="status" data-sync-progress="detailProgress">
+                <% statuses.forEach((s) => { %>
+                  <option value="<%= s %>" <%= task.status === s ? 'selected' : '' %>><%= s %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div class="range-header">
+                <label for="detailProgress">Completion Progress</label>
+                <strong id="detailProgressValue"><%= task.progress %>%</strong>
+              </div>
+              <input
+                type="range"
+                id="detailProgress"
+                name="progress"
+                min="0"
+                max="100"
+                step="5"
+                value="<%= task.progress %>"
+                data-range-output="detailProgressValue"
+                data-sync-status="detailStatus"
+              >
+              <div class="range-marks">
+                <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Save Progress Update</button>
+          </form>
+
+          <% if (task.status !== 'Completed') { %>
+            <form action="/tasks/<%= task._id %>/status?_method=PATCH" method="POST" class="quick-complete-form">
+              <input type="hidden" name="status" value="Completed">
+              <input type="hidden" name="redirectTo" value="/tasks/<%= task._id %>">
+              <button type="submit" class="btn btn-success btn-block">&#10003; Mark as Completed (100%)</button>
+            </form>
+          <% } else { %>
+            <form action="/tasks/<%= task._id %>/status?_method=PATCH" method="POST" class="quick-complete-form">
+              <input type="hidden" name="status" value="In Progress">
+              <input type="hidden" name="redirectTo" value="/tasks/<%= task._id %>">
+              <button type="submit" class="btn btn-secondary btn-block">Reopen as In Progress</button>
+            </form>
+          <% } %>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

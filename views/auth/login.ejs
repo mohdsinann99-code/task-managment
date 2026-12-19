@@ -1,0 +1,104 @@
+<%- include('../partials/head', { title, bodyClass: 'auth-body' }) %>
+
+<div class="auth-layout">
+  <section class="auth-brand-panel">
+    <a href="/" class="brand brand-light">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>StudyFlow</strong>
+        <small>Student Task Manager</small>
+      </span>
+    </a>
+
+    <div class="auth-brand-copy">
+      <h2>Welcome back to your study workspace.</h2>
+      <p>Pick up right where you left off. Check upcoming deadlines, update progress, and close out today's priorities.</p>
+      <ul class="auth-highlights">
+        <li>Track academic &amp; personal tasks privately</li>
+        <li>Real-time dashboard counts &amp; completion rate</li>
+        <li>Fast search by title with smart filters</li>
+      </ul>
+    </div>
+
+    <div class="auth-brand-footer">
+      <span>Corizo Web Development &middot; Minor Project</span>
+    </div>
+  </section>
+
+  <main class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <h1>Log in</h1>
+        <p>Enter your student credentials to continue.</p>
+      </div>
+
+      <%- include('../partials/flash') %>
+
+      <% if (typeof loggedOut !== 'undefined' && loggedOut) { %>
+        <div class="alert alert-info" role="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>You have been logged out securely.</span>
+        </div>
+      <% } %>
+
+      <% if (errors && errors.general) { %>
+        <div class="alert alert-error" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span><%= errors.general %></span>
+        </div>
+      <% } %>
+
+      <form action="/auth/login" method="POST" class="form-stack" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value="<%= formData.email || '' %>"
+            placeholder="you@university.edu"
+            autocomplete="email"
+            required
+            class="<%= errors.email ? 'input-error' : '' %>"
+          >
+          <% if (errors.email) { %><span class="field-error"><%= errors.email %></span><% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+            class="<%= errors.password ? 'input-error' : '' %>"
+          >
+          <% if (errors.password) { %><span class="field-error"><%= errors.password %></span><% } %>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Log In</button>
+      </form>
+
+      <p class="auth-switch">
+        New to StudyFlow? <a href="/auth/register">Create an account</a>
+      </p>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

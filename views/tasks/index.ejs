@@ -1,0 +1,200 @@
+<%- include('../partials/head', { title, bodyClass: 'app-body' }) %>
+
+<div class="app-shell">
+  <%- include('../partials/sidebar') %>
+
+  <main class="app-main">
+    <div class="page-container">
+      <%- include('../partials/flash') %>
+
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Task Management</p>
+          <h1>My Tasks</h1>
+          <p class="page-subtitle">
+            Showing <strong><%= tasks.length %></strong> of <strong><%= totalAllTasks %></strong> <%= totalAllTasks === 1 ? 'task' : 'tasks' %><%= hasActiveFilters ? ' matching your filters' : '' %>.
+          </p>
+        </div>
+        <div class="page-actions">
+          <a href="/tasks/new" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>New Task</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Search and Filter Bar -->
+      <section class="panel filter-panel" aria-label="Search and filter tasks">
+        <form action="/tasks" method="GET" class="filter-form">
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              name="q"
+              value="<%= filters.q %>"
+              placeholder="Search tasks by title..."
+              aria-label="Search tasks by title"
+            >
+          </div>
+
+          <select name="category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            <% categories.forEach((cat) => { %>
+              <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+
+          <select name="priority" aria-label="Filter by priority">
+            <option value="">All Priorities</option>
+            <% priorities.forEach((p) => { %>
+              <option value="<%= p %>" <%= filters.priority === p ? 'selected' : '' %>><%= p %></option>
+            <% }) %>
+          </select>
+
+          <select name="status" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <% statuses.forEach((s) => { %>
+              <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+
+          <select name="sort" aria-label="Sort tasks">
+            <option value="due_asc" <%= filters.sort === 'due_asc' ? 'selected' : '' %>>Due Date (Soonest)</option>
+            <option value="due_desc" <%= filters.sort === 'due_desc' ? 'selected' : '' %>>Due Date (Latest)</option>
+            <option value="priority_desc" <%= filters.sort === 'priority_desc' ? 'selected' : '' %>>Priority (High first)</option>
+            <option value="progress_desc" <%= filters.sort === 'progress_desc' ? 'selected' : '' %>>Progress (Highest)</option>
+            <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest Created</option>
+            <option value="title_asc" <%= filters.sort === 'title_asc' ? 'selected' : '' %>>Title (A–Z)</option>
+          </select>
+
+          <div class="filter-buttons">
+            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+            <% if (hasActiveFilters || filters.sort !== 'due_asc') { %>
+              <a href="/tasks" class="btn btn-ghost btn-sm">Reset</a>
+            <% } %>
+          </div>
+        </form>
+      </section>
+
+      <!-- Task List -->
+      <% if (tasks.length === 0) { %>
+        <section class="panel empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <% if (hasActiveFilters) { %>
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <% } else { %>
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              <% } %>
+            </svg>
+          </div>
+          <h3><%= hasActiveFilters ? 'No matching tasks found' : 'Your task list is empty' %></h3>
+          <p>
+            <%= hasActiveFilters
+              ? 'Try adjusting your search keywords or clearing one of the filters.'
+              : 'Create your first task to start tracking deadlines, priorities, and progress.' %>
+          </p>
+          <% if (hasActiveFilters) { %>
+            <a href="/tasks" class="btn btn-secondary">Clear Filters</a>
+          <% } else { %>
+            <a href="/tasks/new" class="btn btn-primary">Create Your First Task</a>
+          <% } %>
+        </section>
+      <% } else { %>
+        <section class="task-grid" aria-label="Task list">
+          <% tasks.forEach((task) => {
+               const due = helpers.getDueMeta(task.dueDate, task.status);
+          %>
+            <article class="task-card <%= task.status === 'Completed' ? 'is-completed' : '' %> <%= due.isOverdue ? 'is-overdue' : '' %>">
+              <div class="task-card-top">
+                <span class="chip-category"><%= task.category %></span>
+                <div class="badge-group">
+                  <span class="badge badge-priority-<%= helpers.slugify(task.priority) %>"><%= task.priority %></span>
+                  <span class="badge badge-status-<%= helpers.slugify(task.status) %>"><%= task.status %></span>
+                </div>
+              </div>
+
+              <h2 class="task-card-title">
+                <a href="/tasks/<%= task._id %>"><%= task.title %></a>
+              </h2>
+
+              <% if (task.description) { %>
+                <p class="task-card-desc">
+                  <%= task.description.length > 120 ? task.description.slice(0, 120) + '...' : task.description %>
+                </p>
+              <% } else { %>
+                <p class="task-card-desc is-empty">No description added.</p>
+              <% } %>
+
+              <div class="task-card-due">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span><%= helpers.formatDate(task.dueDate) %></span>
+                <span class="due-pill due-<%= due.tone %>"><%= due.label %></span>
+              </div>
+
+              <div class="task-card-progress">
+                <div class="bar-label-row">
+                  <span>Progress</span>
+                  <strong><%= task.progress %>%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill <%= task.status === 'Completed' ? 'fill-completed' : '' %>" style="width: <%= task.progress %>%;"></div>
+                </div>
+              </div>
+
+              <div class="task-card-footer">
+                <form action="/tasks/<%= task._id %>/status?_method=PATCH" method="POST" class="inline-status-form">
+                  <input type="hidden" name="redirectTo" value="/tasks<%= (hasActiveFilters || filters.sort !== 'due_asc') ? '?' + new URLSearchParams(Object.entries(filters).filter(([,v]) => v)).toString() : '' %>">
+                  <select name="status" class="status-select" data-auto-submit="true" aria-label="Update status for <%= task.title %>">
+                    <% statuses.forEach((s) => { %>
+                      <option value="<%= s %>" <%= task.status === s ? 'selected' : '' %>><%= s %></option>
+                    <% }) %>
+                  </select>
+                </form>
+
+                <div class="card-action-links">
+                  <a href="/tasks/<%= task._id %>" class="icon-action" title="View details" aria-label="View <%= task.title %>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </a>
+                  <a href="/tasks/<%= task._id %>/edit" class="icon-action" title="Edit task" aria-label="Edit <%= task.title %>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </a>
+                  <form action="/tasks/<%= task._id %>?_method=DELETE" method="POST" data-confirm="Delete task &quot;<%= task.title %>&quot;? This cannot be undone.">
+                    <button type="submit" class="icon-action icon-danger" title="Delete task" aria-label="Delete <%= task.title %>">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                      </svg>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </section>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

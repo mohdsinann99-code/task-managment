@@ -1,0 +1,19 @@
+<%- include('../partials/head', { title, bodyClass: 'error-body' }) %>
+
+<main class="error-page">
+  <div class="error-card">
+    <span class="error-code">404</span>
+    <h1>Page not found</h1>
+    <p><%= typeof message !== 'undefined' && message ? message : 'The page you are looking for does not exist or may have been moved.' %></p>
+    <div class="error-actions">
+      <a href="<%= currentUser ? '/dashboard' : '/' %>" class="btn btn-primary">
+        <%= currentUser ? 'Back to Dashboard' : 'Go Home' %>
+      </a>
+      <% if (currentUser) { %>
+        <a href="/tasks" class="btn btn-secondary">View My Tasks</a>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
